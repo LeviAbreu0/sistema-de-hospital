@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel de Atendimento</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+        }
+
+        /* PAINEL PRINCIPAL */
+        .painel {
+            flex: 2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            padding: 50px;
+            border-radius: 12px;
+            width: 500px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .titulo {
+            font-size: 20px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .senha {
+            font-size: 60px;
+            font-weight: bold;
+            color: #0077cc;
+            margin: 10px 0;
+        }
+
+        .nome {
+            font-size: 28px;
+            margin: 15px 0;
+            color: #222;
+        }
+
+        .operacao {
+            font-size: 18px;
+            color: #666;
+        }
+
+        /* LATERAL */
+        .lateral {
+            flex: 1;
+            background: #ffffff;
+            border-left: 1px solid #ddd;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .lateral h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .lateral p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="painel">
+        <div class="card">
+            <div class="titulo">Chamando paciente</div>
+
+            <div class="senha" id="id">--</div>
+            <div class="nome" id="nome">Aguardando...</div>
+            <div class="operacao" id="operacao"></div>
+        </div>
+    </div>
+
+    <div class="lateral">
+        <h2>Sobre a clínica</h2>
+        <p>
+            Bem-vindo ao sistema de atendimento. Aguarde até que seu nome
+            seja exibido na tela para dirigir-se ao local indicado.
+        </p>
+
+        <h2>Orientações</h2>
+        <p>
+            Mantenha seus documentos em mãos. Em caso de dúvidas,
+            procure a recepção.
+        </p>
+    </div>
+
+</div>
+
+<div class="footer">
+    Sistema de atendimento
+</div>
+
+<script>
+    let ultimoId = null;
+
+    function tocarSom() {
+        const som = new Audio("/som.mp3");
+        som.volume = 1.0;
+        som.play().catch(() => {});
+    }
+
+    async function atualizar() {
+        try {
+            const res = await fetch("http://localhost:8080/pacientes");
+            const data = await res.json();
+
+            if (data.length === 0) return;
+
+            const ultimo = data[data.length - 1];
+
+            if (ultimoId !== ultimo.id) {
+
+                document.getElementById("id").innerText = "Senha " + ultimo.id;
+                document.getElementById("nome").innerText = ultimo.nome;
+
+                let op = "";
+                if (ultimo.operacao === "A") op = "Atendimento";
+                if (ultimo.operacao === "E") op = "Exame";
+                if (ultimo.operacao === "C") op = "Consulta";
+
+                document.getElementById("operacao").innerText = op;
+
+                tocarSom();
+
+                ultimoId = ultimo.id;
+            }
+
+        } catch (e) {
+            console.log(e);
+        }
+    }
+
+    setInterval(atualizar, 2000);
+</script>
+
+</body>
+</html>
